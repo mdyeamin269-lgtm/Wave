@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaveLab — Interactive Wave Explorer &amp; Equation Studio</title>
+  <meta name="description" content="Explore 20+ types of waves, tweak real-time physics variables, inspect wave properties, and write custom wave equations with instant visualization." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 24" fill="none">
+            <path d="M2 12C6 2 10 2 14 12C18 22 22 22 26 12C29 4.5 32 4.5 34 12" stroke="url(#grad)" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M2 12C6 7 10 7 14 12C18 17 22 17 26 12C29 8.5 32 8.5 34 12" stroke="rgba(167,139,250,0.65)" stroke-width="1.6" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="36" y2="0">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="55%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">WaveLab</h1>
+          <span class="brand-sub">Interactive Wave Studio</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace mode">
+        <button class="mode-tab active" data-view="explore" role="tab" aria-selected="true">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 10c2.5-6 5-6 7.5 0s5 6 8.5 0" stroke-linecap="round"/></svg>
+          Wave Lab
+        </button>
+        <button class="mode-tab" data-view="equation" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16c1.5 0 2.5-1.5 3.5-6s2-6 3.5-6M6.5 9h5" stroke-linecap="round"/><path d="M13 11l3.5 5M16.5 11L13 16" stroke-linecap="round"/></svg>
+          Equation Studio
+        </button>
+        <button class="mode-tab" data-view="library" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg>
+          Wave Library
+          <span class="tab-count" id="libraryCount">20</span>
+        </button>
+        <button class="mode-tab" data-view="compare" role="tab" aria-selected="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14M3 10h14M3 15h14M8 3v14M13 3v14" stroke-linecap="round"/></svg>
+          Properties Guide
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn" title="Toggle Web Audio wave sonification" aria-pressed="false">
+          <svg class="icon-sound-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h3l4-4v12l-4-4H3V8z" stroke-linejoin="round"/><path d="M13.5 8.5l4 4M17.5 8.5l-4 4" stroke-linecap="round"/></svg>
+          <svg class="icon-sound-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h3l4-4v12l-4-4H3V8z" stroke-linejoin="round"/><path d="M13.5 7a4.5 4.5 0 010 6M15.8 4.8a7.5 7.5 0 010 10.4" stroke-linecap="round"/></svg>
+          <span class="btn-label">Sound</span>
+        </button>
+        <button id="btnSnapshot" class="icon-btn" title="Export canvas as PNG image">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6.5A1.5 1.5 0 014.5 5H6l1.3-1.8h5.4L14 5h1.5A1.5 1.5 0 0117 6.5v8a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 14.5v-8z" stroke-linejoin="round"/><circle cx="10" cy="10.5" r="2.8"/></svg>
+        </button>
+        <button id="btnShare" class="icon-btn" title="Copy shareable URL for current wave">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="15" cy="5" r="2"/><circle cx="5" cy="10" r="2"/><circle cx="15" cy="15" r="2"/><path d="M6.8 9l6.4-3.1M6.8 11l6.4 3.1"/></svg>
+        </button>
+        <button id="btnTheme" class="icon-btn" title="Switch light / dark theme" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 12.2A6.5 6.5 0 017.8 4a6.5 6.5 0 108.2 8.2z" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Explore & Equation Studio share the live stage!) -->
+    <main class="workspace" id="workspaceStage">
+      <!-- Left / Center Stage -->
+      <section class="stage-column">
+        <!-- Active Wave Header Strip -->
+        <div class="wave-banner">
+          <div class="wave-banner-info">
+            <div class="wave-title-row">
+              <h2 id="activeWaveTitle">Sine Wave</h2>
+              <div class="wave-badges" id="activeWaveBadges"></div>
+            </div>
+            <div class="live-equation-bar" id="liveEquationBar" title="Substituted equation with current variable values">
+              <span class="eq-label">y(x,t) =</span>
+              <code id="activeFormulaDisplay">A · sin(k·x − ω·t + φ)</code>
+            </div>
+          </div>
+          <div class="canvas-toggles">
+            <div class="segmented" role="group" aria-label="Display mode">
+              <button class="seg-btn active" data-plotmode="space" title="Spatial wave profile y(x) at time t">y(x)</button>
+              <button class="seg-btn" data-plotmode="dual" title="Spatial profile + Time trace at probe x₀">y(x) + y(t)</button>
+              <button class="seg-btn" data-plotmode="field2d" title="2D Top-down heatmap field z(x, y, t)">2D Field</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Canvas Card -->
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <label class="chip-toggle"><input type="checkbox" id="optParticles" checked /><span>Medium Particles</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="optAnnotations" checked /><span>Labels (A, λ)</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="optEnvelope" checked /><span>Envelope</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="optGrid" checked /><span>Grid</span></label>
+            <label class="chip-toggle"><input type="checkbox" id="optTrail" /><span>Trace Ghost</span></label>
+            <div class="toolbar-spacer"></div>
+            <span class="hover-readout" id="hoverReadout">Move cursor over wave</span>
+          </div>
+
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="waveCanvas"></canvas>
+            <div class="canvas-overlay-hint" id="modeHint"></div>
+          </div>
+
+          <!-- Transport / Playback Bar -->
+          <div class="transport-bar">
+            <div class="transport-buttons">
+              <button id="btnResetTime" class="ctrl-btn" title="Reset time to 0">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4v12M15 5l-7 5 7 5V5z" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="btnStepBack" class="ctrl-btn" title="Step backward">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 5l-6 5 6 5V5z" stroke-linejoin="round"/></svg>
+              </button>
+              <button id="btnPlayPause" class="ctrl-btn primary" title="Play / Pause animation (Space)">
+                <svg class="icon-pause" viewBox="0 0 20 20" fill="currentColor"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></svg>
+                <svg class="icon-play" viewBox="0 0 20 20" fill="currentColor"><path d="M6 4l10 6-10 6V4z"/></svg>
+              </button>
+              <button id="btnStepFwd" class="ctrl-btn" title="Step forward">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5l6 5-6 5V5z" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+
+            <div class="time-scrubber">
+              <span class="mono-val" id="timeDisplay">t = 0.00 s</span>
+              <input type="range" id="timeScrub" min="0" max="20" step="0.01" value="0" aria-label="Time position" />
+            </div>
+
+            <div class="speed-control">
+              <label for="simSpeed">Speed</label>
+              <select id="simSpeed">
+                <option value="0.2">0.2×</option>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2.0×</option>
+                <option value="3">3.0×</option>
+              </select>
+            </div>
+
+            <div class="range-control">
+              <label for="xRangeSelect">Window</label>
+              <select id="xRangeSelect">
+                <option value="6">±3</option>
+                <option value="12" selected>±6</option>
+                <option value="20">±10</option>
+                <option value="32">±16</option>
+                <option value="50">±25</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Derived Properties Metrics Strip -->
+        <div class="metrics-strip" id="metricsStrip">
+          <div class="metric-card">
+            <span class="metric-label">Wavelength <span class="no-upper">(λ)</span></span>
+            <span class="metric-value" id="mLambda">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Frequency <span class="no-upper">(f)</span></span>
+            <span class="metric-value" id="mFreq">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Period (T)</span>
+            <span class="metric-value" id="mPeriod">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Wave Speed <span class="no-upper">(v)</span></span>
+            <span class="metric-value" id="mSpeed">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Peak-to-Peak</span>
+            <span class="metric-value" id="mP2P">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">RMS Value</span>
+            <span class="metric-value" id="mRMS">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Angular <span class="no-upper">ω / k</span></span>
+            <span class="metric-value" id="mOmegaK">—</span>
+          </div>
+        </div>
+
+        <!-- Active Wave Properties & Physics Card -->
+        <div class="info-card" id="waveInfoCard">
+          <div class="info-card-grid">
+            <div>
+              <h3>About This Wave</h3>
+              <p id="infoDescription" class="info-desc"></p>
+              <div class="info-tags-row">
+                <h4>Real-World Examples</h4>
+                <div class="example-chips" id="infoExamples"></div>
+              </div>
+            </div>
+            <div class="info-props-col">
+              <h3>Wave Properties</h3>
+              <dl class="prop-dl" id="infoPropList"></dl>
+              <div class="info-math-note" id="infoMathNote"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Controls OR Equation Studio -->
+      <aside class="inspector-column">
+        <!-- Sidebar Mode: Wave Controls -->
+        <div class="panel-view" id="panelExplore">
+          <div class="panel-header">
+            <h3>Wave Variables</h3>
+            <button id="btnResetVars" class="text-btn">Reset</button>
+          </div>
+
+          <!-- Quick Wave Switcher inside sidebar -->
+          <div class="quick-select-box">
+            <label for="quickWaveSelect">Active Wave</label>
+            <select id="quickWaveSelect"></select>
+          </div>
+
+          <!-- Physics Coupling Mode -->
+          <div class="coupling-box" id="couplingBox">
+            <span class="coupling-label">Physics Link (v = f·λ)</span>
+            <div class="coupling-opts">
+              <button class="pill-opt active" data-couple="free" title="Adjust f and λ freely">Free</button>
+              <button class="pill-opt" data-couple="constV" title="Keep wave speed v constant when changing f or λ">Lock v</button>
+              <button class="pill-opt" data-couple="constL" title="Keep wavelength λ constant">Lock λ</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Sliders Container -->
+          <div class="sliders-list" id="slidersContainer"></div>
+
+          <div class="panel-divider"></div>
+
+          <!-- Quick Switch to Equation Studio -->
+          <button class="cta-outline-btn" id="btnEditInEquation">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z" stroke-linejoin="round"/></svg>
+            Customize in Equation Studio
+          </button>
+        </div>
+
+        <!-- Sidebar Mode: Equation Studio -->
+        <div class="panel-view hidden" id="panelEquation">
+          <div class="panel-header">
+            <h3>Equation Studio</h3>
+            <div class="header-mini-actions">
+              <button id="btnSaveCustom" class="text-btn accent">Save Wave</button>
+              <button id="btnAddLayer" class="text-btn">+ Layer</button>
+            </div>
+          </div>
+
+          <p class="panel-intro">
+            Write equations using <code>x</code>, <code>t</code> (and <code>y</code> in 2D mode). Any custom variable name you type automatically gets a live slider below!
+          </p>
+
+          <!-- Equation Superposition toggle -->
+          <label class="sum-toggle-row">
+            <input type="checkbox" id="optShowSum" checked />
+            <span>Show combined superposition <strong>Σ yᵢ(x, t)</strong></span>
+          </label>
+
+          <!-- Multi-layer Equation Editor List -->
+          <div class="layers-list" id="equationLayersList"></div>
+
+          <!-- Quick-insert math chips -->
+          <div class="chip-section">
+            <span class="mini-heading">Insert Function / Symbol</span>
+            <div class="insert-chips" id="insertChips"></div>
+          </div>
+
+          <!-- Starter Equation Snippets -->
+          <div class="chip-section">
+            <span class="mini-heading">Try an Equation Preset</span>
+            <div class="snippet-list" id="snippetList"></div>
+          </div>
+
+          <div class="panel-divider"></div>
+
+          <!-- Auto-detected Variables Sliders -->
+          <div class="panel-header compact">
+            <h4>Custom Variables</h4>
+            <button id="btnResetCustomVars" class="text-btn">Reset</button>
+          </div>
+          <div class="sliders-list" id="customSlidersContainer"></div>
+          <div class="empty-hint hidden" id="noCustomVarsHint">
+            Add variables like <code>A</code>, <code>k</code>, <code>w</code>, or <code>decay</code> to your equation to control them live.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Full-page View: Wave Library -->
+    <section class="full-view hidden" id="viewLibrary">
+      <div class="full-view-header">
+        <div>
+          <h2>Wave Library &amp; Taxonomy</h2>
+          <p>Discover mechanical, electromagnetic, signal, non-linear, quantum, and 2D wave types. Click any wave to load its variables and inspect its properties.</p>
+        </div>
+        <div class="library-search-wrap">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17" stroke-linecap="round"/></svg>
+          <input type="search" id="librarySearch" placeholder="Search waves, properties, equations…" />
+        </div>
+      </div>
+
+      <div class="filter-bar" id="libraryFilterBar"></div>
+      <div class="wave-grid" id="waveLibraryGrid"></div>
+    </section>
+
+    <!-- Full-page View: Properties Guide & Comparison -->
+    <section class="full-view hidden" id="viewCompare">
+      <div class="full-view-header">
+        <div>
+          <h2>Wave Properties Reference &amp; Comparison</h2>
+          <p>Understand the fundamental quantities that govern every wave, and compare wave types side by side.</p>
+        </div>
+      </div>
+
+      <!-- Fundamental Concepts Grid -->
+      <div class="concepts-grid">
+        <article class="concept-card">
+          <span class="concept-symbol">A</span>
+          <h3>Amplitude</h3>
+          <p>Maximum displacement from equilibrium. For mechanical and EM waves, energy carried scales with the <strong>square of amplitude</strong> (E ∝ A²).</p>
+          <code>y_max = A</code>
+        </article>
+        <article class="concept-card">
+          <span class="concept-symbol">λ</span>
+          <h3>Wavelength</h3>
+          <p>Spatial distance between two consecutive in-phase points (crest to crest). Determines spatial frequency via wave number k = 2π/λ.</p>
+          <code>λ = v / f = 2π / k</code>
+        </article>
+        <article class="concept-card">
+          <span class="concept-symbol">f · T</span>
+          <h3>Frequency &amp; Period</h3>
+          <p>Frequency f (Hz) counts oscillations per second; period T (s) is the time for one full cycle. Angular frequency ω = 2πf.</p>
+          <code>f = 1 / T · ω = 2πf</code>
+        </article>
+        <article class="concept-card">
+          <span class="concept-symbol">v</span>
+          <h3>Wave Speed</h3>
+          <p>Speed at which a constant-phase crest propagates. In non-dispersive media it stays fixed; in dispersive media v depends on wavelength.</p>
+          <code>v = f · λ = ω / k</code>
+        </article>
+        <article class="concept-card">
+          <span class="concept-symbol">φ</span>
+          <h3>Phase</h3>
+          <p>Horizontal shift of the wave cycle in radians. Phase difference Δφ drives constructive (0, 2π) and destructive (π) interference.</p>
+          <code>Δφ = k·Δx − ω·Δt</code>
+        </article>
+        <article class="concept-card">
+          <span class="concept-symbol">Σ</span>
+          <h3>Superposition</h3>
+          <p>In linear media, overlapping waves add point-by-point. This explains standing waves, beats, Fourier synthesis, and diffraction patterns.</p>
+          <code>y_total = y₁ + y₂ + …</code>
+        </article>
+      </div>
+
+      <!-- Transverse vs Longitudinal Visual Mini Card -->
+      <div class="compare-table-card">
+        <div class="table-card-header">
+          <h3>Wave Comparison Matrix</h3>
+          <div class="table-filter-group">
+            <select id="comparePropFilter">
+              <option value="all">All Wave Types</option>
+              <option value="Transverse">Transverse only</option>
+              <option value="Longitudinal">Longitudinal / Orbital</option>
+              <option value="2D">2D Field Waves</option>
+              <option value="Periodic">Periodic only</option>
+              <option value="Localized / Aperiodic">Localized / Aperiodic</option>
+              <option value="Non-linear">Non-linear</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Wave Type</th>
+                <th>Category</th>
+                <th>Equation</th>
+                <th>Motion</th>
+                <th>Periodicity</th>
+                <th>Medium</th>
+                <th>Key Property</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Save Custom Wave Modal -->
+    <div class="modal-backdrop hidden" id="saveModal">
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+        <div class="modal-header">
+          <h3 id="saveModalTitle">Save Custom Wave</h3>
+          <button id="btnCloseSaveModal" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="form-field">
+            <span>Wave Name</span>
+            <input type="text" id="saveWaveName" placeholder="e.g. My Damped Harmonic" maxlength="48" />
+          </label>
+          <label class="form-field">
+            <span>Description</span>
+            <textarea id="saveWaveDesc" rows="2" placeholder="What makes this wave interesting?"></textarea>
+          </label>
+          <label class="form-field">
+            <span>Equation Preview</span>
+            <code class="modal-eq-preview" id="saveModalEqPreview"></code>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button id="btnCancelSave" class="secondary-btn">Cancel</button>
+          <button id="btnConfirmSave" class="primary-btn">Save to Library</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/math-parser.js"></script>
+  <script src="js/waves-data.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
